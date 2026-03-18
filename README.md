@@ -1,42 +1,29 @@
-# sv
+# RSVP Service Svelte
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+SvelteKit frontend for the RSVP flow in `reference/`.
 
-## Creating a project
+## Environment
 
-If you're seeing this, you've probably already done this step. Congrats!
+Create `.env` from `.env.example` and set:
 
-```sh
-# create a new project
-npx sv create my-app
+```bash
+PUBLIC_API_BASE_URL=https://91nn1crftd.execute-api.us-east-1.amazonaws.com
+PUBLIC_GENERATE_TOKEN_HEADER=czAPGomhP3M57B3rdXQgR1zO3XbK0k
 ```
 
-To recreate this project with the same configuration:
+`PUBLIC_API_BASE_URL` is required.
 
-```sh
-# recreate this project
-pnpm dlx sv@0.12.8 create --template minimal --types ts --install pnpm ./
+`PUBLIC_GENERATE_TOKEN_HEADER` is optional. Leave it empty to omit the `x-generate-token` header.
+
+## Development
+
+```bash
+pnpm install
+pnpm dev
 ```
 
-## Developing
+## Checks
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```bash
+pnpm check
 ```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

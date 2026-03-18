@@ -1,0 +1,135 @@
+<script lang="ts">
+	import type { Guest, GuestFormState, GuestResponse, Party } from '$lib/types/rsvp';
+
+	type Props = {
+		party: Party;
+		editableGuests: Guest[];
+		guestForms: GuestFormState[];
+		partyNotes: string;
+		submitFeedback: string;
+		submitBusy: boolean;
+		hasEditableGuests: boolean;
+		onSubmit: (event: SubmitEvent) => void;
+		onBack: () => void;
+		onPartyNotesChange: (value: string) => void;
+		onGuestFormChange: (id: string, key: keyof GuestFormState, value: string) => void;
+		attendanceLabel: (response?: GuestResponse | null) => string;
+	};
+
+	let {
+		party,
+		editableGuests,
+		guestForms,
+		partyNotes,
+		submitFeedback,
+		submitBusy,
+		hasEditableGuests,
+		onSubmit,
+		onBack,
+		onPartyNotesChange,
+		onGuestFormChange,
+		attendanceLabel
+	}: Props = $props();
+
+	function getGuestForm(id: string) {
+		return guestForms.find((entry) => entry.id === id);
+	}
+</script>
+
+<section class="panel">
+	<div class="panel-heading">
+		<h2>Your response</h2>
+	</div>
+	<p class="section-copy">
+		Let us know who will be attending and share any meal or dietary notes.
+	</p>
+	<form class="stack" onsubmit={onSubmit}>
+		<label>
+			A note for the hosts
+			<textarea
+				rows="3"
+				disabled={Boolean(party.is_locked)}
+				oninput={(event) => onPartyNotesChange((event.currentTarget as HTMLTextAreaElement).value)}
+			>{partyNotes}</textarea>
+		</label>
+		<div class="guest-list">
+			{#each editableGuests as guest}
+				{@const form = getGuestForm(guest.id)}
+				<article class="guest-card">
+					<header>
+						<div>
+							<h3>{guest.first_name} {guest.last_name}</h3>
+							{#if guest.response?.is_attending !== undefined}
+								<div class="guest-meta">Current response: {attendanceLabel(guest.response)}</div>
+							{/if}
+						</div>
+					</header>
+					<div class="guest-grid">
+						<label>
+							Attending
+							<select
+								value={form?.isAttending ?? ''}
+								disabled={Boolean(party.is_locked)}
+								onchange={(event) =>
+									onGuestFormChange(
+										guest.id,
+										'isAttending',
+										(event.currentTarget as HTMLSelectElement).value
+									)}
+							>
+								<option value="">No response</option>
+								<option value="true">Attending</option>
+								<option value="false">Not attending</option>
+							</select>
+						</label>
+						<label>
+							Meal choice
+							<select
+								value={form?.mealChoice ?? ''}
+								disabled={Boolean(party.is_locked)}
+								onchange={(event) =>
+									onGuestFormChange(
+										guest.id,
+										'mealChoice',
+										(event.currentTarget as HTMLSelectElement).value
+									)}
+							>
+								<option value="">Select a meal</option>
+								<option value="Meal A">Meal A</option>
+								<option value="Meal B">Meal B</option>
+							</select>
+						</label>
+						<label class="full">
+							Dietary requirements
+							<textarea
+								rows="2"
+								disabled={Boolean(party.is_locked)}
+								oninput={(event) =>
+									onGuestFormChange(
+										guest.id,
+										'dietaryRequirements',
+										(event.currentTarget as HTMLTextAreaElement).value
+									)}>{form?.dietaryRequirements ?? ''}</textarea
+							>
+						</label>
+					</div>
+				</article>
+			{/each}
+		</div>
+		<div class="actions">
+			<button type="button" class="ghost-button" onclick={onBack}>Back</button>
+			<button type="submit" class="primary-button" disabled={!hasEditableGuests || submitBusy}>
+				{#if party.is_locked}
+					Responses are closed
+				{:else if submitBusy}
+					Submitting...
+				{:else}
+					Submit RSVP
+				{/if}
+			</button>
+		</div>
+	</form>
+	{#if submitFeedback}
+		<p class="feedback">{submitFeedback}</p>
+	{/if}
+</section>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RSVP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">You're Invited</p>
+        <h1 id="hero-title">Find your invitation.</h1>
+        <p id="hero-text" class="hero-text">
+          Enter the first and last name from the invitation to continue.
+        </p>
+      </header>
+
+      <main class="flow-shell">
+        <section class="panel view is-active" data-view="lookup">
+          <div class="panel-heading">
+            <h2>Enter your name</h2>
+          </div>
+          <form id="token-form" class="stack">
+            <label>
+              First name
+              <input name="first_name" type="text" autocomplete="given-name" required />
+            </label>
+            <label>
+              Last name
+              <input name="last_name" type="text" autocomplete="family-name" required />
+            </label>
+            <button type="submit" class="primary-button">Continue</button>
+          </form>
+          <p id="lookup-error" class="feedback" hidden></p>
+        </section>
+
+        <section class="panel view" data-view="party">
+          <div class="panel-heading">
+            <h2>Your party</h2>
+          </div>
+          <p id="party-submitted-message" class="notice" hidden></p>
+          <p class="section-copy">
+            Please confirm the names in your invitation before continuing.
+          </p>
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span>Invitation</span>
+              <strong id="summary-name">-</strong>
+            </article>
+          </div>
+          <div id="party-guest-list" class="guest-list compact-list"></div>
+          <div class="actions">
+            <button id="back-to-lookup" type="button" class="ghost-button">Start over</button>
+            <button id="continue-to-rsvp" type="button" class="primary-button">
+              Continue to responses
+            </button>
+          </div>
+          <p id="party-error" class="feedback" hidden></p>
+        </section>
+
+        <section class="panel view" data-view="respond">
+          <div class="panel-heading">
+            <h2>Your response</h2>
+          </div>
+          <p class="section-copy">
+            Let us know who will be attending and share any meal or dietary notes.
+          </p>
+          <form id="rsvp-form" class="stack">
+            <label>
+              A note for the hosts
+              <textarea id="party-notes" name="party_notes" rows="3"></textarea>
+            </label>
+            <div id="guest-list" class="guest-list"></div>
+            <div class="actions">
+              <button id="back-to-party" type="button" class="ghost-button">Back</button>
+              <button id="submit-button" type="submit" class="primary-button">Submit RSVP</button>
+            </div>
+          </form>
+          <p id="submit-feedback" class="feedback" hidden></p>
+        </section>
+
+        <section class="panel view" data-view="success">
+          <div class="panel-heading">
+            <h2>Thank you</h2>
+          </div>
+          <p class="section-copy" id="success-message">
+            Your RSVP has been received.
+          </p>
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span>Invitation</span>
+              <strong id="success-name">-</strong>
+            </article>
+          </div>
+          <div class="actions">
+            <button id="start-over-success" type="button" class="primary-button">Done</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
