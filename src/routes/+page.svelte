@@ -1,7 +1,7 @@
 <svelte:options runes={true} />
 
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_API_BASE_URL, PUBLIC_GENERATE_TOKEN_HEADER } from '$env/static/public';
 	import Hero from '$lib/components/rsvp/Hero.svelte';
 	import LookupStep from '$lib/components/rsvp/LookupStep.svelte';
 	import PartyStep from '$lib/components/rsvp/PartyStep.svelte';
@@ -19,8 +19,8 @@
 		View
 	} from '$lib/types/rsvp';
 
-	const API_BASE = env.PUBLIC_API_BASE_URL;
-	const GENERATE_TOKEN_HEADER = env.PUBLIC_GENERATE_TOKEN_HEADER;
+	const API_BASE = PUBLIC_API_BASE_URL;
+	const GENERATE_TOKEN_HEADER = PUBLIC_GENERATE_TOKEN_HEADER;
 	const RSVP_CONTACT_PHONE = '+1 (00) 00000 0000';
 
 	const viewCopy: Record<View, { title: string; text: string }> = {
