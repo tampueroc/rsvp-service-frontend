@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fade, fly } from 'svelte/transition';
+
 	type Props = {
 		displayName: string;
 		message: string;
@@ -8,7 +10,11 @@
 	let { displayName, message, onDone }: Props = $props();
 </script>
 
-<section class="panel">
+<section
+	class="panel"
+	in:fly={{ y: 12, duration: 220, opacity: 0.2 }}
+	out:fade={{ duration: 160 }}
+>
 	<div class="panel-heading">
 		<h2>Thank you</h2>
 	</div>

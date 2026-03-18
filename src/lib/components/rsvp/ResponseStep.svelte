@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade, fly } from 'svelte/transition';
 	import type { Guest, GuestFormState, GuestResponse, Party } from '$lib/types/rsvp';
 
 	type Props = {
@@ -36,7 +37,11 @@
 	}
 </script>
 
-<section class="panel">
+<section
+	class="panel"
+	in:fly={{ y: 12, duration: 220, opacity: 0.2 }}
+	out:fade={{ duration: 160 }}
+>
 	<div class="panel-heading">
 		<h2>Your response</h2>
 	</div>
@@ -52,6 +57,7 @@
 				oninput={(event) => onPartyNotesChange((event.currentTarget as HTMLTextAreaElement).value)}
 			>{partyNotes}</textarea>
 		</label>
+		<p class="section-copy section-copy-tight">Please respond for each guest below.</p>
 		<div class="guest-list">
 			{#each editableGuests as guest}
 				{@const form = getGuestForm(guest.id)}

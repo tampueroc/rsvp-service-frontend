@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fade, fly } from 'svelte/transition';
+
 	type Props = {
 		firstName: string;
 		lastName: string;
@@ -13,7 +15,11 @@
 		$props();
 </script>
 
-<section class="panel">
+<section
+	class="panel"
+	in:fly={{ y: 12, duration: 220, opacity: 0.2 }}
+	out:fade={{ duration: 160 }}
+>
 	<div class="panel-heading">
 		<h2>Enter your name</h2>
 	</div>

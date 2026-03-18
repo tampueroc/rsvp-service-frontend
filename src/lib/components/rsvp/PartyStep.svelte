@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade, fly } from 'svelte/transition';
 	import type { GuestResponse, Party } from '$lib/types/rsvp';
 
 	type Props = {
@@ -22,7 +23,11 @@
 	}: Props = $props();
 </script>
 
-<section class="panel">
+<section
+	class="panel"
+	in:fly={{ y: 12, duration: 220, opacity: 0.2 }}
+	out:fade={{ duration: 160 }}
+>
 	<div class="panel-heading">
 		<h2>Your party</h2>
 	</div>
@@ -44,7 +49,6 @@
 				<header>
 					<div>
 						<h3>{guest.first_name} {guest.last_name}</h3>
-						<div class="guest-meta">{guest.is_primary ? 'Main invitee' : 'Guest'}</div>
 					</div>
 				</header>
 				{#if guest.response}
@@ -68,7 +72,7 @@
 			{:else if alreadySubmitted}
 				RSVP already received
 			{:else}
-				Continue to responses
+				Continue
 			{/if}
 		</button>
 	</div>
