@@ -89,7 +89,8 @@
 							</select>
 						</label>
 						<label>
-							Meal choice
+							Dinner selection
+							<span class="guest-meta">Food selections below:</span>
 							<select
 								value={form?.mealChoice ?? ''}
 								disabled={Boolean(party.is_locked)}
@@ -100,9 +101,12 @@
 										(event.currentTarget as HTMLSelectElement).value
 									)}
 							>
-								<option value="">Select a meal</option>
-								<option value="Meal A">Meal A</option>
-								<option value="Meal B">Meal B</option>
+								<option value="">Select a dinner</option>
+								<option value="Wild-Caught Alaskan Salmon">Wild-Caught Alaskan Salmon</option>
+								<option value="Napa Viognier–Braised Bone-In Chicken">
+									Napa Viognier–Braised Bone-In Chicken
+								</option>
+								<option value="Hand-Cut Filet Mignon">Hand-Cut Filet Mignon</option>
 							</select>
 						</label>
 						<label class="full">
