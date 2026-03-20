@@ -35,6 +35,18 @@
 	function getGuestForm(id: string) {
 		return guestForms.find((entry) => entry.id === id);
 	}
+
+	function guestLabel(
+		firstName: string,
+		lastName: string,
+		formFirstName: string | undefined,
+		formLastName: string | undefined,
+		isUndefinedGuest?: boolean
+	) {
+		const formName = `${formFirstName ?? ''} ${formLastName ?? ''}`.trim();
+		const apiName = `${firstName} ${lastName}`.trim();
+		return formName || apiName || (isUndefinedGuest ? 'Guest to be named' : 'Guest');
+	}
 </script>
 
 <section
@@ -64,15 +76,51 @@
 				<article class="guest-card">
 					<header>
 						<div>
-							<h3>{guest.first_name} {guest.last_name}</h3>
+							<h3>
+								{guestLabel(
+									guest.first_name,
+									guest.last_name,
+									form?.firstName,
+									form?.lastName,
+									guest.is_undefined_guest
+								)}
+							</h3>
 							{#if guest.response?.is_attending !== undefined}
 								<div class="guest-meta">Current response: {attendanceLabel(guest.response)}</div>
 							{/if}
 						</div>
 					</header>
 					<div class="guest-grid">
+						{#if guest.is_undefined_guest}
+							<label>
+								First name
+								<input
+									value={form?.firstName ?? ''}
+									disabled={Boolean(party.is_locked)}
+									oninput={(event) =>
+										onGuestFormChange(
+											guest.id,
+											'firstName',
+											(event.currentTarget as HTMLInputElement).value
+										)}
+								/>
+							</label>
+							<label>
+								Last name
+								<input
+									value={form?.lastName ?? ''}
+									disabled={Boolean(party.is_locked)}
+									oninput={(event) =>
+										onGuestFormChange(
+											guest.id,
+											'lastName',
+											(event.currentTarget as HTMLInputElement).value
+										)}
+								/>
+							</label>
+						{/if}
 						<label>
-							Attending
+							Attending *
 							<select
 								value={form?.isAttending ?? ''}
 								disabled={Boolean(party.is_locked)}
@@ -83,7 +131,7 @@
 										(event.currentTarget as HTMLSelectElement).value
 									)}
 							>
-								<option value="">No response</option>
+								<option value="">Select attendance</option>
 								<option value="true">Attending</option>
 								<option value="false">Not attending</option>
 							</select>

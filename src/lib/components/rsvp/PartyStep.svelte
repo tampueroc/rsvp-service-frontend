@@ -21,6 +21,11 @@
 		onContinue,
 		responseSummary
 	}: Props = $props();
+
+	function guestLabel(firstName: string, lastName: string, isUndefinedGuest?: boolean) {
+		const fullName = `${firstName} ${lastName}`.trim();
+		return fullName || (isUndefinedGuest ? 'Guest to be named' : 'Guest');
+	}
 </script>
 
 <section
@@ -48,9 +53,12 @@
 			<article class="guest-card">
 				<header>
 					<div>
-						<h3>{guest.first_name} {guest.last_name}</h3>
+						<h3>{guestLabel(guest.first_name, guest.last_name, guest.is_undefined_guest)}</h3>
 					</div>
 				</header>
+				{#if guest.is_undefined_guest}
+					<p class="inline-note">This guest name will be added during RSVP.</p>
+				{/if}
 				{#if guest.response}
 					<p class="inline-note">Current response: {responseSummary(guest.response)}</p>
 				{:else}

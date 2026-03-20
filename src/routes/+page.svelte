@@ -1,7 +1,7 @@
 <svelte:options runes={true} />
 
 <script lang="ts">
-	import { PUBLIC_API_BASE_URL, PUBLIC_GENERATE_TOKEN_HEADER } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 	import Hero from '$lib/components/rsvp/Hero.svelte';
 	import LookupStep from '$lib/components/rsvp/LookupStep.svelte';
 	import PartyStep from '$lib/components/rsvp/PartyStep.svelte';
@@ -19,8 +19,8 @@
 		View
 	} from '$lib/types/rsvp';
 
-	const API_BASE = PUBLIC_API_BASE_URL;
-	const GENERATE_TOKEN_HEADER = PUBLIC_GENERATE_TOKEN_HEADER;
+	const API_BASE = env.PUBLIC_API_BASE_URL;
+	const GENERATE_TOKEN_HEADER = env.PUBLIC_GENERATE_TOKEN_HEADER;
 	const RSVP_CONTACT_PHONE = '+1 (00) 00000 0000';
 
 	const viewCopy: Record<View, { title: string; text: string }> = {
@@ -43,7 +43,13 @@
 	};
 
 	const ERROR_MESSAGES: Record<string, string> = {
-		GUEST_NOT_FOUND: "We couldn't find an invitation matching that name."
+		GUEST_NOT_FOUND: "We couldn't find an invitation matching that name.",
+		DEFINED_GUEST_NAME_UPDATE_NOT_ALLOWED: 'Named guests cannot be renamed here.',
+		ATTENDANCE_REQUIRED: 'Please choose whether each guest will be attending.',
+		UNDEFINED_GUEST_NAME_INCOMPLETE:
+			'Please enter both a first and last name for any additional guest attending.',
+		UNDEFINED_GUEST_NAME_REQUIRED:
+			'Please enter a first and last name for any additional guest attending.'
 	};
 
 	let token = $state('');
@@ -65,7 +71,7 @@
 	const alreadySubmitted = $derived(
 		party ? party.rsvp_status === 'submitted' || Boolean(party.submitted_at) : false
 	);
-	const editableGuests = $derived(party?.guests.filter((guest) => guest.can_rsvp) ?? []);
+	const editableGuests = $derived(party?.guests ?? []);
 	const hasEditableGuests = $derived(Boolean(editableGuests.length) && !party?.is_locked);
 
 	function toAttendanceValue(value: boolean | null | undefined): AttendanceValue {
@@ -81,10 +87,10 @@
 	}
 
 	function syncGuestForms(nextParty: Party) {
-		guestForms = nextParty.guests
-			.filter((guest) => guest.can_rsvp)
-			.map((guest) => ({
+		guestForms = nextParty.guests.map((guest) => ({
 				id: guest.id,
+				firstName: guest.first_name ?? '',
+				lastName: guest.last_name ?? '',
 				isAttending: toAttendanceValue(guest.response?.is_attending),
 				mealChoice: guest.response?.meal_choice ?? '',
 				dietaryRequirements: guest.response?.dietary_requirements ?? ''
@@ -251,6 +257,41 @@
 		);
 	}
 
+	function validateUndefinedGuestNames() {
+		for (const guest of editableGuests) {
+			const form = guestForms.find((entry) => entry.id === guest.id);
+
+			if (!form || form.isAttending === '') {
+				return ERROR_MESSAGES.ATTENDANCE_REQUIRED;
+			}
+		}
+
+		for (const guest of editableGuests) {
+			if (!guest.is_undefined_guest) {
+				continue;
+			}
+
+			const form = guestForms.find((entry) => entry.id === guest.id);
+			const isAttending = form?.isAttending === 'true';
+			const firstNameValue = form?.firstName.trim() ?? '';
+			const lastNameValue = form?.lastName.trim() ?? '';
+
+			if (!isAttending) {
+				continue;
+			}
+
+			if (!firstNameValue && !lastNameValue) {
+				return ERROR_MESSAGES.UNDEFINED_GUEST_NAME_REQUIRED;
+			}
+
+			if (!firstNameValue || !lastNameValue) {
+				return ERROR_MESSAGES.UNDEFINED_GUEST_NAME_INCOMPLETE;
+			}
+		}
+
+		return '';
+	}
+
 	function buildSubmitPayload() {
 		if (!party) {
 			return null;
@@ -261,14 +302,22 @@
 			notes: partyNotes,
 			responses: editableGuests.map((guest) => {
 				const form = guestForms.find((entry) => entry.id === guest.id);
-
-				return {
+				const firstNameValue = form?.firstName.trim() ?? '';
+				const lastNameValue = form?.lastName.trim() ?? '';
+				const response: Record<string, string | boolean | null> = {
 					guest_id: guest.id,
-					is_attending: form?.isAttending === '' ? null : form?.isAttending === 'true',
+					is_attending: form?.isAttending === 'true',
 					meal_choice: form?.mealChoice ?? '',
 					dietary_requirements: form?.dietaryRequirements ?? '',
 					notes: ''
 				};
+
+				if (guest.is_undefined_guest && firstNameValue && lastNameValue) {
+					response.first_name = firstNameValue;
+					response.last_name = lastNameValue;
+				}
+
+				return response;
 			})
 		};
 	}
@@ -335,6 +384,13 @@
 			return;
 		}
 
+		const validationError = validateUndefinedGuestNames();
+
+		if (validationError) {
+			submitFeedback = validationError;
+			return;
+		}
+
 		submitFeedback = '';
 		submitBusy = true;
 
@@ -382,6 +438,7 @@
 
 		return 'No attendance set';
 	}
+
 </script>
 
 <svelte:head>

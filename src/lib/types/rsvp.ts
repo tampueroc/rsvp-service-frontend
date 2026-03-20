@@ -23,8 +23,9 @@ export type Guest = {
 	id: string;
 	first_name: string;
 	last_name: string;
+	is_undefined_guest?: boolean;
 	is_primary: boolean;
-	can_rsvp: boolean;
+	can_lookup?: boolean;
 	response?: GuestResponse | null;
 };
 
@@ -49,6 +50,8 @@ export type SubmitResponse = {
 
 export type GuestFormState = {
 	id: string;
+	firstName: string;
+	lastName: string;
 	isAttending: AttendanceValue;
 	mealChoice: string;
 	dietaryRequirements: string;
